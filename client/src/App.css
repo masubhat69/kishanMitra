@@ -182,3 +182,7 @@
     border-right-color: var(--border);
   }
 }
+
+/* Small farm-location helper; keeps the existing dashboard layout intact. */
+.farm-pin-control{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;justify-content:center;padding:.75rem;border:1px dashed rgba(91,119,78,.35);border-radius:12px;background:rgba(235,242,228,.42)}
+.farm-pin-control small{color:var(--muted,#687568);font-size:.82rem}
