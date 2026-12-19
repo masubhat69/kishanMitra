@@ -1,0 +1,4 @@
+const mongoose=require('mongoose');
+const participant=new mongoose.Schema({farmer:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true},listing:{type:mongoose.Schema.Types.ObjectId,ref:'Listing',required:true},quantityKg:{type:Number,required:true},approval:{type:String,enum:['pending','accepted','declined'],default:'pending'}},{_id:false});
+const schema=new mongoose.Schema({vendor:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true},crop:{type:String,required:true},requestedKg:{type:Number,required:true},totalKg:{type:Number,required:true},participants:[participant],status:{type:String,enum:['awaiting_farmer_approval','ready_for_vendor_confirmation','confirmed','cancelled'],default:'awaiting_farmer_approval'}},{timestamps:true});
+module.exports=mongoose.model('CollectiveOrder',schema);

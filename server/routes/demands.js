@@ -1,0 +1,10 @@
+const router=require('express').Router();
+const Demand=require('../models/Demand');
+const auth=require('../middleware/auth');
+// Open vendor requests are visible to signed-in farmers and vendors.
+router.get('/',auth(),async(req,res)=>{try{const rows=await Demand.find({status:'open'}).populate('vendor','name businessName district municipality').sort({createdAt:-1}).limit(100);res.json(rows);}catch(e){res.status(500).json({message:e.message});}});
+router.get('/mine',auth('vendor'),async(req,res)=>{try{res.json(await Demand.find({vendor:req.user.id}).sort({createdAt:-1}));}catch(e){res.status(500).json({message:e.message});}});
+router.post('/',auth('vendor'),async(req,res)=>{try{const {crop,quantityKg,targetPricePerKg,district,notes}=req.body;const qty=Number(quantityKg),price=targetPricePerKg===''||targetPricePerKg==null?null:Number(targetPricePerKg);if(!crop||!Number.isFinite(qty)||qty<1|| (price!==null&&(!Number.isFinite(price)||price<0)))return res.status(400).json({message:'Enter a crop, quantity and valid target price.'});const row=await Demand.create({vendor:req.user.id,crop:String(crop).trim(),quantityKg:qty,targetPricePerKg:price,district:district||req.user.district,notes});const full=await row.populate('vendor','name businessName district municipality');req.app.get('io').emit('demand:new',{id:row.id,crop:row.crop,district:row.district});res.status(201).json(full);}catch(e){res.status(400).json({message:e.message});}});
+router.patch('/:id',auth('vendor'),async(req,res)=>{try{const row=await Demand.findOne({_id:req.params.id,vendor:req.user.id});if(!row)return res.status(404).json({message:'Request not found'});if(['open','fulfilled','cancelled'].includes(req.body.status))row.status=req.body.status;await row.save();res.json(row);}catch(e){res.status(400).json({message:'Invalid request'});}});
+router.delete('/:id',auth('vendor'),async(req,res)=>{try{const row=await Demand.findOneAndDelete({_id:req.params.id,vendor:req.user.id});if(!row)return res.status(404).json({message:'Request not found'});res.json({ok:true});}catch(e){res.status(400).json({message:'Invalid request'});}});
+module.exports=router;

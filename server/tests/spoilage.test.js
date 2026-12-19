@@ -1,0 +1,10 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {assess}=require('../services/spoilage');
+const daysAgo=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+test('fresh tomato on a short route is low risk',()=>assert.equal(assess('tomato',daysAgo(0),50).risk,'Low'));
+test('old cauliflower is high risk',()=>assert.equal(assess('cauliflower',daysAgo(4),20).risk,'High'));
+test('potato has a longer shelf life',()=>assert.equal(assess('potato',daysAgo(15),100).risk,'Low'));
+test('long hill route can raise risk for leafy greens',()=>assert.equal(assess('leafy greens',daysAgo(0),1500).risk,'High'));
+test('older carrots can be high risk on a long route',()=>assert.equal(assess('carrot',daysAgo(20),100).risk,'High'));
+test('cabbage on a moderate route remains feasible',()=>assert.equal(assess('cabbage',daysAgo(2),150).risk,'Low'));
