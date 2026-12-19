@@ -4,11 +4,12 @@ import translations from './translations';
 const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(() => localStorage.getItem('KishanMitra_lang') || 'en');
+  const [lang, setLang] = useState(() => localStorage.getItem('KishanMitra_lang') || 'ne');
 
   useEffect(() => {
     localStorage.setItem('KishanMitra_lang', lang);
     document.documentElement.lang = lang === 'ne' ? 'ne' : 'en';
+    document.title = lang === 'ne' ? 'किसान मित्र · कृषि बजार र एआई सहायक' : 'Kishan Mitra · Direct Farm Marketplace & AI Assistant';
   }, [lang]);
 
   const value = useMemo(() => {

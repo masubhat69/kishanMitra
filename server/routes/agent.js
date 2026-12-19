@@ -7,6 +7,7 @@ const multer=require('multer');
 const audioUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:12*1024*1024}});
 const market=require('../services/market');
 const {assess}=require('../services/spoilage');
+const {findMatchingDemands,computeCollectiveMatch}=require('../services/matchingService');
 
 // Farmer selling support: transparent rule-based pricing, freshness and demand matching.
 // The available Groq account models do not include a vision-capable crop model.
@@ -14,9 +15,7 @@ router.post('/farmer-assist',auth('farmer'),async(req,res)=>{
   try{
     const {crop,quantityKg,pricePerKg,harvestDate,district,municipality,roadDistanceKm,description,photoDataUrl,language='en'}=req.body;
     const band=market.band(crop||'tomato');
-    const openDemands=await Demand.find({status:'open'}).populate('vendor','name businessName district municipality').limit(100).lean();
-    const matches=openDemands.filter(d=>String(d.crop||'').trim().toLowerCase().replace(/s$/,'')===String(crop||'').trim().toLowerCase().replace(/s$/,''))
-      .map(d=>({demandId:String(d._id),vendor:d.vendor?.businessName||d.vendor?.name||'Vendor',crop:d.crop,quantityKg:d.quantityKg,targetPricePerKg:d.targetPricePerKg,matchReason:`Open ${d.quantityKg} kg demand in ${d.district||'Koshi'}; compare your available quantity and price before offering.`,offerPricePerKg:band?.typical||Number(pricePerKg)||null}));
+    const matches=await findMatchingDemands({crop,pricePerKg,fallbackTypicalPrice:band?.typical});
     const freshness=harvestDate?assess(crop||'vegetables',harvestDate,Number(roadDistanceKm)||25):null;
     res.json({agent:'Farmer Selling Support Agent',crop,confidence:'Based on farmer-provided crop name',quantityKg:Number(quantityKg)||0,suggestedPricePerKg:band?.typical||null,priceReason:band?`Biratnagar reference range: NPR ${band.min}–${band.max}/kg. This is illustrative reference data, not a live quote.`:'No reference price is available for this crop.',freshnessRisk:freshness?.risk||'Unknown',freshnessReason:freshness?.reason||'Add a harvest date for an estimate.',ruleBasedFreshness:freshness,buyerMatches:matches,nextActions:['Review crop and quantity','Confirm the market price with a local buyer','Review freshness and delivery distance','Approve any offer before sending'],imageAnalysisUnavailable:Boolean(photoDataUrl),notice:photoDataUrl?'Your current Groq model list has no vision model, so the uploaded photo was not identified. Choose the crop manually.':'Crop is based on the information you entered.',requiresFarmerApproval:true});
   }catch(e){console.error('[farmer-agent]',e.message);res.status(502).json({message:'Farmer selling support could not complete: '+e.message});}
@@ -31,18 +30,56 @@ router.post('/transcribe',auth(),audioUpload.single('audio'),async(req,res)=>{
   }catch(e){res.status(502).json({message:e.message});}
 });
 
+// Weekly collective cycle summary aggregated from real open demands & active listings
+router.get('/collective-cycle',auth('vendor'),async(req,res)=>{
+  try{
+    const now=new Date();
+    const day=now.getUTCDay();
+    const daysUntilSunday=(7-day)%7||7;
+    const cycleEndsAt=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+daysUntilSunday,18,14,59));
+    const [openDemands,activeListings,myProposals]=await Promise.all([
+      Demand.find({status:'open'}).populate('vendor','name businessName district').lean(),
+      Listing.find({status:'active',availableKg:{$gt:0}}).lean(),
+      CollectiveOrder.find({vendor:req.user.id}).lean()
+    ]);
+    const byCrop=new Map();
+    for(const d of openDemands){
+      const key=String(d.crop||'').trim().toLowerCase();
+      if(!key)continue;
+      const entry=byCrop.get(key)||{crop:d.crop,demandKg:0,supplyKg:0,demandCount:0,listingCount:0,districts:new Set()};
+      entry.demandKg+=Number(d.quantityKg)||0;
+      entry.demandCount+=1;
+      if(d.district)entry.districts.add(d.district);
+      byCrop.set(key,entry);
+    }
+    for(const l of activeListings){
+      const key=String(l.crop||'').trim().toLowerCase();
+      if(!key)continue;
+      const entry=byCrop.get(key)||{crop:l.crop,demandKg:0,supplyKg:0,demandCount:0,listingCount:0,districts:new Set()};
+      entry.supplyKg+=Number(l.availableKg)||0;
+      entry.listingCount+=1;
+      if(l.district)entry.districts.add(l.district);
+      byCrop.set(key,entry);
+    }
+    const opportunities=Array.from(byCrop.values())
+      .filter(x=>x.demandKg>0||x.supplyKg>0)
+      .map(x=>({...x,districts:Array.from(x.districts)}))
+      .sort((a,b)=>(b.demandKg+b.supplyKg)-(a.demandKg+a.supplyKg));
+    res.json({
+      cycleEndsAt:cycleEndsAt.toISOString(),
+      opportunities,
+      proposalCount:myProposals.length
+    });
+  }catch(e){res.status(500).json({message:e.message});}
+});
+
 // Collective selling coordinator: combines compatible active listings for one vendor demand.
 router.post('/collective-match',auth('vendor'),async(req,res)=>{
   try{
     const demand=await Demand.findOne({_id:req.body.demandId,vendor:req.user.id,status:'open'}).lean();
     if(!demand)return res.status(404).json({message:'Open buying request not found.'});
-    const norm=v=>String(v||'').trim().toLowerCase().replace(/s$/,'');
-    const listings=await Listing.find({status:'active',availableKg:{$gt:0}}).populate('farmer','name district municipality').lean();
-    const compatible=listings.filter(x=>norm(x.crop)===norm(demand.crop)&&String(x.farmer?._id)!==String(req.user.id))
-      .sort((a,b)=>Math.abs((a.pricePerKg||0)-(demand.targetPricePerKg==null?(a.pricePerKg||0):demand.targetPricePerKg))-Math.abs((b.pricePerKg||0)-(demand.targetPricePerKg==null?(b.pricePerKg||0):demand.targetPricePerKg)));
-    let remaining=Number(demand.quantityKg),total=0;const selected=[];
-    for(const x of compatible){if(remaining<=0)break;const take=Math.min(Number(x.availableKg),remaining);if(take<=0)continue;selected.push({listingId:String(x._id),farmerId:String(x.farmer._id),farmer:x.farmer.name,district:x.district,municipality:x.municipality,crop:x.crop,availableKg:x.availableKg,quantityKg:take,pricePerKg:x.pricePerKg,lineTotal:take*x.pricePerKg});remaining-=take;total+=take;}
-    res.json({demand:{id:String(demand._id),crop:demand.crop,requestedKg:demand.quantityKg,targetPricePerKg:demand.targetPricePerKg},participants:selected,totalKg:total,shortfallKg:Math.max(0,Number(demand.quantityKg)-total),estimatedTotalNpr:selected.reduce((v,x)=>v+x.lineTotal,0),ready:remaining<=0,requiresFarmerApproval:true});
+    const result=await computeCollectiveMatch({demand,excludeFarmerId:req.user.id});
+    res.json(result);
   }catch(e){res.status(400).json({message:e.message});}
 });
 router.post('/collective-proposals',auth('vendor'),async(req,res)=>{

@@ -1,6 +1,7 @@
+const {normalizeCrop}=require('../utils/crop');
 const shelfLife={tomato:7,potato:30,cauliflower:5,cabbage:10,onion:30,'leafy greens':3,cucumber:6,carrot:21};
 function assess(crop,harvestDate,distanceKm){
- const life=shelfLife[crop.toLowerCase()]||5, age=Math.max(0,(Date.now()-new Date(harvestDate).getTime())/86400000);
+ const life=shelfLife[normalizeCrop(crop)]||5, age=Math.max(0,(Date.now()-new Date(harvestDate).getTime())/86400000);
  const travel=Math.max(0,Number(distanceKm)||0)/25/24, remaining=life-age-travel;
  const risk=remaining<=1?'High':remaining<=Math.max(2,life*.3)?'Medium':'Low';
  return {risk,remainingDays:Number(remaining.toFixed(1)),estimatedTravelHours:Number((travel*24).toFixed(1)),

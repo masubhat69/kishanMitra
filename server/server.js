@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const path = require("path");
+const fs = require("fs");
 const http = require("http");
 const express = require("express");
 const cors = require("cors");
@@ -51,10 +52,12 @@ app.get("/api/health", (req, res) => {
 // API routes
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/listings", require("./routes/listings"));
+app.use("/api/products", require("./routes/products"));
 app.use("/api/orders", require("./routes/orders"));
 app.use("/api/market", require("./routes/market"));
 app.use("/api/demands", require("./routes/demands"));
 app.use("/api/agent", require("./routes/agent"));
+app.use("/api/voice", require("./routes/voice"));
 
 // Impact statistics
 app.get("/api/impact", async (req, res) => {
@@ -89,6 +92,19 @@ io.on("connection", (socket) => {
     }
   });
 });
+
+// Serve built React frontend from the same HTTPS origin when client/dist exists.
+// Lets a single HTTPS tunnel expose frontend + /api + /uploads + /socket.io securely.
+const clientDistPath = path.join(__dirname, "../client/dist");
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get("*", (req, res, next) => {
+    if (req.path.startsWith("/api") || req.path.startsWith("/uploads") || req.path.startsWith("/socket.io")) {
+      return next();
+    }
+    res.sendFile(path.join(clientDistPath, "index.html"));
+  });
+}
 
 // Error handling
 app.use((err, req, res, next) => {

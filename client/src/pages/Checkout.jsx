@@ -1,5 +1,142 @@
-import {useEffect,useState} from 'react';
-import {useNavigate,useParams} from 'react-router-dom';
-import {api} from '../lib/api';
-import {useLanguage} from '../context/LanguageContext';
-export default function Checkout(){const {id}=useParams(),nav=useNavigate(),{lang}=useLanguage(),ne=lang==='ne',[order,S]=useState(null),[err,E]=useState(''),[busy,B]=useState(false);useEffect(()=>{api('/orders/'+id).then(S).catch(e=>E(e.message))},[id]);async function pay(ok){B(true);E('');try{await api(`/orders/${id}/${ok?'demo-payment':'demo-fail'}`,{method:'POST',body:JSON.stringify({})});nav((ok?'/payment-success':'/payment-failed')+'?order='+id);}catch(e){E(e.message)}finally{B(false)}}if(err)return <section className="page glass"><h1>{err}</h1></section>;if(!order)return <section className="page glass"><h1>{ne?'लोड हुँदैछ…':'Loading secure demo checkout…'}</h1></section>;return <section className="page glass checkout-page"><div className="esewa-brand"><span className="esewa-symbol">e</span><div><strong>eSewa</strong><small>KishanMitra payment demo</small></div><span className="demo-pill">DEMO</span></div><p className="kicker">{ne?'अग्रिम भुक्तानी':'ADVANCE DEPOSIT'}</p><h1>{ne?'अर्डर सुरक्षित गर्नुहोस्':'Secure your booking'}</h1><p className="lead">{ne?'यो सिमुलेटेड भुक्तानी हो। कुनै वास्तविक रकम सारिने छैन।':'This is a simulated eSewa-style checkout. No real money will be transferred.'}</p><div className="checkout-summary"><div><span>{ne?'उत्पादन':'Produce'}</span><strong>{order.listing?.crop||'KishanMitra produce'}</strong></div><div><span>{ne?'मात्रा':'Quantity'}</span><strong>{order.quantityKg} kg</strong></div><div><span>{ne?'कुल अर्डर':'Order total'}</span><strong>NPR {order.totalAmount?.toLocaleString('en-IN')}</strong></div><div className="deposit-line"><span>{ne?'अग्रिम जम्मा (२०%)':'Advance deposit (20%)'}</span><strong>NPR {order.depositAmount?.toLocaleString('en-IN')}</strong></div></div><div className="checkout-note">🔒 {ne?'प्रदर्शन मोड: तलको बटनले मात्र डेमो नतिजा रेकर्ड गर्छ।':'Demo mode: the buttons below record a simulated result only. This is not the live eSewa gateway.'}</div>{err&&<p className="error">{err}</p>}<button className="btn btn-confirm btn-lg checkout-pay" disabled={busy||order.paymentStatus!=='pending'} onClick={()=>pay(true)}>{busy?'…':ne?'डेमो eSewa भुक्तानी सफल पार्नुहोस्':'Pay NPR '+order.depositAmount+' · eSewa Demo'}</button><button className="btn btn-cancel checkout-fail" disabled={busy||order.paymentStatus!=='pending'} onClick={()=>pay(false)}>{ne?'भुक्तानी रद्द / असफल':'Simulate failure / Cancel'}</button><p className="muted small">{ne?'यो वास्तविक भुक्तानी सेवा होइन।':'Sandbox-style simulation only · No live payment credentials used.'}</p></section>}
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { api } from '../lib/api';
+import { useLanguage } from '../context/LanguageContext';
+import { cropLabel, localizedError } from '../lib/i18n';
+
+export default function Checkout() {
+  const { id } = useParams();
+  const nav = useNavigate();
+  const { lang, t } = useLanguage();
+  const ne = lang === 'ne';
+
+  const [order, setOrder] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api('/orders/' + id)
+      .then(setOrder)
+      .catch((e) => setErr(localizedError(e.message, ne)));
+  }, [id, ne]);
+
+  async function pay(ok) {
+    setBusy(true);
+    setErr('');
+    try {
+      await api(`/orders/${id}/${ok ? 'demo-payment' : 'demo-fail'}`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      nav((ok ? '/payment-success' : '/payment-failed') + '?order=' + id);
+    } catch (e) {
+      setErr(localizedError(e.message, ne));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (err && !order) {
+    return (
+      <section className="page glass">
+        <h1>{err}</h1>
+      </section>
+    );
+  }
+  if (!order) {
+    return (
+      <section className="page glass">
+        <h1>{t('checkout.loading')}</h1>
+      </section>
+    );
+  }
+
+  return (
+    <section className="page glass checkout-page">
+      <div className="esewa-brand">
+        <span className="esewa-symbol">e</span>
+        <div>
+          <strong>{ne ? 'ई-सेवा' : 'eSewa'}</strong>
+          <small>{t('checkout.brandSub')}</small>
+        </div>
+        <span className="demo-pill">{t('checkout.demoPill')}</span>
+      </div>
+      <p className="kicker">{t('checkout.kicker')}</p>
+      <h1>{t('checkout.title')}</h1>
+      <p className="lead">{t('checkout.lead')}</p>
+      <div className="checkout-summary">
+        <div>
+          <span>{t('checkout.produce')}</span>
+          <strong>
+            {order.itemName || (order.listing?.crop ? cropLabel(order.listing.crop, ne) : t('appName'))}
+          </strong>
+        </div>
+        <div>
+          <span>{t('checkout.quantity')}</span>
+          <strong>
+            {order.quantityKg} {order.unit || t('common.kg')}
+          </strong>
+        </div>
+        {order.productSubtotal != null && (
+          <div>
+            <span>{ne ? 'सामानको मूल्य' : 'Product Subtotal'}</span>
+            <strong>
+              {t('common.npr')} {Number(order.productSubtotal).toLocaleString('en-IN')}
+            </strong>
+          </div>
+        )}
+        <div>
+          <span>{ne ? 'ढुवानी शुल्क' : 'Logistics Fee'}</span>
+          <strong>
+            {order.logisticsFee !== null && order.logisticsFee !== undefined
+              ? `${t('common.npr')} ${Number(order.logisticsFee).toLocaleString('en-IN')}`
+              : ne ? 'डेलिभरी शुल्क बाँकी' : 'Delivery fee pending'}
+          </strong>
+        </div>
+        {order.transactionFee != null && (
+          <div>
+            <span>{ne ? 'प्लेटफर्म सेवा शुल्क (२%)' : 'Platform Transaction Fee (2%)'}</span>
+            <strong>
+              {t('common.npr')} {Number(order.transactionFee).toLocaleString('en-IN')}
+            </strong>
+          </div>
+        )}
+        <div>
+          <span>{t('checkout.total')}</span>
+          <strong>
+            {order.totalAmount !== null && order.totalAmount !== undefined
+              ? `${t('common.npr')} ${Number(order.totalAmount).toLocaleString('en-IN')}`
+              : `${t('common.npr')} ${Number(order.payableSubtotalPlusFee || 0).toLocaleString('en-IN')} (${ne ? 'ढुवानी बाहेक' : 'excl. delivery'})`}
+          </strong>
+        </div>
+        <div className="deposit-line">
+          <span>{t('checkout.deposit')}</span>
+          <strong>
+            {t('common.npr')} {order.depositAmount?.toLocaleString('en-IN')}
+          </strong>
+        </div>
+      </div>
+      <div className="checkout-note">🔒 {t('checkout.note')}</div>
+      {err && <p className="error">{err}</p>}
+      <button
+        type="button"
+        className="btn btn-confirm btn-lg checkout-pay"
+        disabled={busy || order.paymentStatus !== 'pending'}
+        onClick={() => pay(true)}
+      >
+        {busy
+          ? '…'
+          : `${t('checkout.payBtn')} (${t('common.npr')} ${order.depositAmount})`}
+      </button>
+      <button
+        type="button"
+        className="btn btn-cancel checkout-fail"
+        disabled={busy || order.paymentStatus !== 'pending'}
+        onClick={() => pay(false)}
+      >
+        {t('checkout.failBtn')}
+      </button>
+      <p className="muted small">{t('checkout.footer')}</p>
+    </section>
+  );
+}

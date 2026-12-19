@@ -1,2 +1,2 @@
-export const API='/api';
+export const API = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '') + '/api';
 export async function api(path,options={}){const token=localStorage.getItem('KishanMitra_token');const headers={...(options.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(token?{Authorization:`Bearer ${token}`}:{}) ,...options.headers};const r=await fetch(API+path,{...options,headers});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||'Request failed');return data;}

@@ -1,80 +1,66 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-
-function StatusPanel() {
-  const { t } = useLanguage();
-  const [health, setHealth] = useState({ state: 'loading' });
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((data) => setHealth({ state: 'ok', data }))
-      .catch(() => setHealth({ state: 'down' }));
-  }, []);
-
-  const apiOk = health.state === 'ok';
-  const dbOk = apiOk && health.data.database === 'connected';
-
-  return (
-    <aside className="status glass" aria-live="polite">
-      <h2 className="status-title">{t('status.title')}</h2>
-      <p>
-        <span className={`dot ${apiOk ? 'dot-on' : 'dot-off'}`} />
-        {t('status.api')}: {health.state === 'loading' ? t('common.loading') : apiOk ? t('status.ok') : t('status.down')}
-      </p>
-      <p>
-        <span className={`dot ${dbOk ? 'dot-on' : 'dot-off'}`} />
-        {t('status.db')}: {health.state === 'loading' ? t('common.loading') : dbOk ? t('status.ok') : t('status.dbDown')}
-      </p>
-    </aside>
-  );
-}
+import { useAuth } from '../context/AuthContext';
+import LangToggle from '../components/LangToggle';
 
 export default function Home() {
-  const { t } = useLanguage();
-  const features = ['f1', 'f2', 'f3', 'f4'];
+  const { t, lang } = useLanguage();
+  const ne = lang === 'ne';
+  const { isAuthed, user } = useAuth();
+
+  if (isAuthed) {
+    return <Navigate to={user?.role === 'vendor' ? '/vendor' : '/farmer'} replace />;
+  }
 
   return (
-    <>
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="kicker">{t('home.kicker')}</p>
-          <h1 className="hero-title">{t('home.title')}</h1>
-          <p className="lead">{t('home.lead')}</p>
-          <div className="hero-actions">
-            <Link to="/register?role=farmer" className="btn btn-accent btn-lg">{t('home.ctaFarmer')}</Link>
-            <Link to="/register?role=vendor" className="btn btn-ghost btn-lg">{t('home.ctaVendor')}</Link>
-          </div>
-        </div>
-        <div className="price-gap glass" aria-label={t('home.storyTitle')}>
-          <h2 className="price-gap-title">{t('home.storyTitle')}</h2>
-          <p className="muted">{t('home.storyBody')}</p>
-          <div className="price-gap-row">
-            <div>
-              <span className="price-label">{t('home.farmGate')}</span>
-              <span className="price-num">NPR 20</span>
-            </div>
-            <span className="price-arrow" aria-hidden="true">→</span>
-            <div>
-              <span className="price-label">{t('home.kathmandu')}</span>
-              <span className="price-num price-num-high">NPR 80</span>
-            </div>
-          </div>
-          <p className="muted small">{t('home.perKg')}. {t('home.farmerSees')}</p><p className="market-stamp">📍 Biratnagar, Morang · Koshi Province</p>
-        </div>
-      </section>
+    <div className="landing-fullscreen">
+      <div className="landing-overlay" aria-hidden="true" />
 
-      <section className="features">
-        {features.map((f) => (
-          <article key={f} className="feature glass">
-            <h3>{t(`home.${f}Title`)}</h3>
-            <p className="muted">{t(`home.${f}Body`)}</p>
-          </article>
-        ))}
-      </section>
+      {/* Top bar: KishanMitra branding top-left, language toggle & login top-right */}
+      <header className="landing-topbar">
+        <Link to="/" className="landing-brand" aria-label={t('appName')}>
+          <span className="landing-brand-mark" aria-hidden="true">{t('brandShort')}</span>
+          <span>{t('appName')}</span>
+        </Link>
 
-      <StatusPanel />
-    </>
+        <div className="landing-top-actions">
+          <LangToggle />
+          <Link to="/login" className="landing-login-btn">
+            {t('nav.login')}
+          </Link>
+        </div>
+      </header>
+
+      {/* Main hero content on the left */}
+      <main className="landing-hero-content">
+        <h1 className="landing-headline">
+          {ne ? (
+            <>
+              किसानले मूल्य तोक्छ ।
+              <br />
+              व्यापारीले सिधै किन्छ ।
+            </>
+          ) : (
+            <>
+              Farmers set the price.
+              <br />
+              Vendors buy directly.
+            </>
+          )}
+        </h1>
+
+        <Link to="/register" className="landing-cta-btn">
+          {ne ? 'सुरु गर्नुहोस् →' : 'Get Started →'}
+        </Link>
+      </main>
+
+      {/* Bottom floating navigation (Home, Impact, About, Contact) */}
+      <nav className="landing-bottom-nav" aria-label={t('nav.mainAria')}>
+        <Link to="/" className="landing-bottom-link active">{t('nav.home')}</Link>
+        <Link to="/impact" className="landing-bottom-link">{t('nav.impact')}</Link>
+        <Link to="/about" className="landing-bottom-link">{t('nav.about')}</Link>
+        <Link to="/contact" className="landing-bottom-link">{t('nav.contact')}</Link>
+      </nav>
+    </div>
   );
 }
