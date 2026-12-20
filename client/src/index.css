@@ -1395,3 +1395,595 @@ textarea { min-height: 96px; resize: vertical; }
     animation: none !important;
   }
 }
+
+/* ===== Flagship Agritech Creative Layer ===== */
+:root {
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+}
+
+/* Landing page editorial polish */
+.landing-ambient-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 22% 48%, rgba(47, 158, 91, 0.22) 0%, transparent 52%);
+  pointer-events: none;
+  z-index: 1;
+}
+.landing-kicker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(252, 251, 247, 0.12);
+  border: 1px solid rgba(252, 251, 247, 0.22);
+  backdrop-filter: blur(8px);
+  color: #e8f3ea;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.15rem;
+}
+.landing-kicker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ee79d;
+  box-shadow: 0 0 10px rgba(110, 231, 157, 0.8);
+}
+.landing-headline-accent {
+  background: linear-gradient(95deg, #6ee79d 0%, #c8e6a0 55%, #f5cb76 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.landing-cta-btn { gap: 0.55rem; }
+.landing-cta-arrow {
+  display: inline-block;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.landing-cta-btn:hover .landing-cta-arrow { transform: translateX(4px); }
+
+/* Farmer Guided Studio & Interactive Crop Cards */
+.farmer-wizard-studio {
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  background: linear-gradient(170deg, #fcfbf7 0%, #f5f2e8 100%);
+  border: 1px solid #cdd9cb;
+  border-top: 4px solid var(--accent);
+  box-shadow: 0 16px 40px rgba(20, 77, 43, 0.08);
+}
+.crop-choice-clean {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.85rem 0.5rem;
+  min-height: 86px;
+}
+.crop-choice-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.crop-choice-clean:hover .crop-choice-icon {
+  transform: translateY(-3px) scale(1.14) rotate(-4deg);
+}
+.crop-choice-clean.selected .crop-choice-icon {
+  transform: scale(1.12);
+}
+
+/* Double concentric glowing call rings on "Call KishanMitra" */
+.floating-call-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(212, 148, 31, 0.42);
+  pointer-events: none;
+  animation: callOuterRing 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) 1.3s infinite;
+}
+
+/* Vendor Crop Cards: Smooth Image Zoom & Harvest Price Pill */
+.crop-image-wrap {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid #e3e8df;
+}
+.crop-image-wrap .crop-image {
+  display: block;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.product-card:hover .crop-image-wrap .crop-image {
+  transform: scale(1.05);
+}
+.price-pill-tag {
+  display: inline-flex;
+  align-items: baseline;
+  align-self: flex-start;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: var(--harvest-soft);
+  border: 1px solid rgba(212, 148, 31, 0.32);
+  color: #7c4d08;
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0.15rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-call-btn::after,
+  .crop-image-wrap .crop-image,
+  .crop-choice-icon,
+  .landing-cta-arrow {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =====================================================================
+   FURSAD-INSPIRED EDITORIAL IDENTITY — EXACT PALETTE & TYPOGRAPHY
+   Main Background:   #F3ECDE
+   Primary Action:    #79543A (Chocolate Brown)
+   Secondary Card:    #FCF6ED (Warm Cream)
+   Soft Accent:       #F4DCC4 (Muted Peach)
+   Primary Text:      #3B3028 (Deep Espresso)
+   Borders/Subtle:    #EEE7DA
+   ===================================================================== */
+:root {
+  --bg: #F3ECDE;
+  --bg-soft: #EEE7DA;
+  --surface: #FCF6ED;
+  --surface-soft: #F6EFE3;
+  --text: #3B3028;
+  --muted: #756558;
+  --line: #E5DCCB;
+
+  --accent: #79543A;
+  --accent-hover: #62432D;
+  --accent-soft: #F4DCC4;
+  --accent-ink: #FCF6ED;
+
+  --confirm: #2D6A4F;
+  --confirm-soft: #E3F0E8;
+  --confirm-ink: #FCF6ED;
+
+  --cancel: #B9382C;
+  --cancel-soft: #F9E3DF;
+  --cancel-ink: #FCF6ED;
+
+  --warn: #9A6324;
+  --warn-soft: #F4DCC4;
+
+  --terracotta: #8E583B;
+  --terracotta-soft: #F4DCC4;
+  --harvest: #B57D4C;
+  --harvest-soft: #F4DCC4;
+
+  --font-display: 'Fraunces', 'Noto Serif Devanagari', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: #F3ECDE;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(244, 220, 196, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(121, 84, 58, 0.06) 0%, transparent 48%);
+  color: #3B3028;
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, .brand, .landing-brand, .wizard-question-clean {
+  font-family: var(--font-display);
+  color: #3B3028;
+  letter-spacing: -0.015em;
+}
+
+.kicker {
+  color: #79543A;
+  letter-spacing: 0.05em;
+}
+
+/* Navbar & Footer */
+.navbar {
+  background: rgba(243, 236, 222, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #E5DCCB;
+}
+.brand-mark {
+  background: #79543A;
+  color: #FCF6ED;
+  border-radius: 10px;
+}
+.nav-link { color: #6B5B4E; }
+.nav-link:hover { color: #3B3028; background: #EEE7DA; }
+.nav-link.active {
+  background: #79543A;
+  color: #FCF6ED;
+}
+.lang-toggle {
+  background: #FCF6ED;
+  border: 1px solid #E5DCCB;
+  color: #3B3028;
+}
+.lang-toggle:hover { border-color: #79543A; }
+.footer {
+  background: #EEE7DA;
+  border-top: 1px solid #E2D8C7;
+  color: #6B5B4E;
+}
+
+/* Surfaces & Cards */
+.glass {
+  background: #FCF6ED;
+  border: 1px solid #EEE7DA;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(59, 48, 40, 0.05);
+}
+.product-card.glass:hover,
+.ai-cap-card.glass:hover,
+.contact-info-card:hover {
+  border-color: #D5C5B0;
+  box-shadow: 0 12px 28px rgba(59, 48, 40, 0.09);
+}
+
+/* Inputs & Forms */
+input, select, textarea {
+  background: #FCF6ED;
+  border: 1px solid #E5DCCB;
+  border-radius: 12px;
+  color: #3B3028;
+}
+input::placeholder, textarea::placeholder { color: #9C8C7E; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #79543A;
+  border-color: #79543A;
+}
+
+/* Primary Chocolate-Brown Accent & Semantic Green/Red Action Buttons */
+.btn { border-radius: 12px; font-weight: 600; }
+.btn-accent {
+  background: #79543A;
+  color: #FCF6ED;
+  box-shadow: 0 4px 12px rgba(121, 84, 58, 0.2);
+}
+.btn-accent:hover:not(:disabled) {
+  background: #62432D;
+  box-shadow: 0 6px 16px rgba(121, 84, 58, 0.28);
+}
+.btn-confirm {
+  background: #2D6A4F;
+  color: #FCF6ED;
+  box-shadow: 0 4px 12px rgba(45, 106, 79, 0.22);
+}
+.btn-confirm:hover:not(:disabled) {
+  background: #23553E;
+  box-shadow: 0 6px 16px rgba(45, 106, 79, 0.3);
+}
+.btn-ghost {
+  background: #FCF6ED;
+  color: #3B3028;
+  border: 1px solid #E5DCCB;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: #EEE7DA;
+  border-color: #CBBBA6;
+}
+.btn-cancel {
+  background: #B9382C;
+  color: #FCF6ED;
+  box-shadow: 0 4px 12px rgba(185, 56, 44, 0.2);
+}
+.btn-cancel:hover:not(:disabled) {
+  background: #9A2B21;
+  box-shadow: 0 6px 16px rgba(185, 56, 44, 0.28);
+}
+
+/* Landing Page — Warm Espresso & Cream Editorial Overlay */
+.landing-overlay {
+  background: linear-gradient(95deg, rgba(44, 32, 24, 0.94) 0%, rgba(59, 44, 34, 0.8) 46%, rgba(44, 32, 24, 0.28) 100%);
+}
+.landing-ambient-glow {
+  background: radial-gradient(circle at 20% 48%, rgba(244, 220, 196, 0.16) 0%, transparent 52%);
+}
+.landing-brand-mark {
+  background: #79543A;
+  color: #FCF6ED;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.landing-kicker-pill {
+  background: rgba(252, 246, 237, 0.14);
+  border-color: rgba(244, 220, 196, 0.35);
+  color: #FCF6ED;
+}
+.landing-kicker-dot {
+  background: #F4DCC4;
+  box-shadow: 0 0 8px rgba(244, 220, 196, 0.85);
+}
+.landing-headline {
+  color: #FCF6ED;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+}
+.landing-headline-accent {
+  background: linear-gradient(95deg, #F4DCC4 0%, #E7C39F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.landing-cta-btn {
+  background: #FCF6ED;
+  color: #3B3028;
+}
+.landing-cta-btn:hover { background: #F4DCC4; }
+.landing-bottom-nav {
+  background: rgba(252, 246, 237, 0.97);
+  border: 1px solid #EEE7DA;
+}
+.landing-bottom-link { color: #3B3028; }
+.landing-bottom-link:hover { background: #EEE7DA; }
+.landing-bottom-link.active {
+  background: #79543A;
+  color: #FCF6ED;
+}
+
+/* Auth & Public Pages */
+.auth-showcase {
+  background: radial-gradient(circle at 18% 18%, rgba(244, 220, 196, 0.55) 0%, transparent 50%);
+}
+.auth-page {
+  background: #FCF6ED;
+  border: 1px solid #EEE7DA;
+  border-top: 4px solid #79543A;
+  box-shadow: 0 12px 34px rgba(59, 48, 40, 0.08);
+}
+.auth-crop-emblem,
+.public-botanical-accent,
+.contact-icon-badge,
+.role-card-icon {
+  background: #F4DCC4;
+  border: 1px solid #E5CCB3;
+  color: #3B3028;
+}
+.role-card {
+  background: #FCF6ED;
+  border-color: #EEE7DA;
+}
+.role-card.selected {
+  border-color: #79543A;
+  background: linear-gradient(160deg, #F4DCC4 0%, #FCF6ED 100%);
+  box-shadow: 0 6px 16px rgba(121, 84, 58, 0.12);
+}
+.role-card strong { color: #3B3028; }
+.auth-switch-link { color: #79543A; text-decoration: underline; }
+.public-hero-band {
+  background: #79543A;
+  color: #FCF6ED;
+  border-left: 0;
+}
+.public-hero-band h1,
+.public-hero-band .kicker { color: #FCF6ED; }
+.public-rich-card {
+  background: #FCF6ED;
+  border-color: #EEE7DA;
+}
+.about-quote-box {
+  background: #F4DCC4;
+  border-left: 4px solid #79543A;
+}
+.about-quote-box p:first-child { color: #3B3028; }
+.impact-stat-card {
+  background: #FCF6ED;
+  border-top: 3px solid #79543A;
+}
+.impact-stat-value { color: #79543A; }
+
+/* Farmer Guided Studio */
+.dashboard-tabs {
+  background: #FCF6ED;
+  border: 1px solid #EEE7DA;
+}
+.dashboard-tabs button { color: #6B5B4E; }
+.dashboard-tabs button.active {
+  background: #79543A;
+  color: #FCF6ED;
+}
+.farmer-wizard-studio {
+  background: #FCF6ED;
+  border: 1px solid #EEE7DA;
+  border-top: 4px solid #79543A;
+  box-shadow: 0 14px 36px rgba(59, 48, 40, 0.07);
+}
+.progress-clean { background: #EEE7DA; }
+.progress-clean span { background: #79543A; }
+.crop-choice-clean {
+  background: #F3ECDE;
+  border: 1px solid #E5DCCB;
+  color: #3B3028;
+}
+.crop-choice-clean:hover {
+  background: #F4DCC4;
+  border-color: #C4A488;
+}
+.crop-choice-clean.selected {
+  background: #79543A;
+  border-color: #79543A;
+  color: #FCF6ED;
+  box-shadow: 0 8px 20px rgba(121, 84, 58, 0.22);
+}
+
+/* Vendor Workspace — Prominent Chocolate-Brown Featured Section */
+.featured-section {
+  background: #79543A;
+  border: 1px solid #66452F;
+  border-radius: 20px;
+  padding: 1.35rem;
+  box-shadow: 0 14px 34px rgba(121, 84, 58, 0.2);
+}
+.featured-section .section-subtitle { color: #FCF6ED; }
+.featured-crop-card {
+  background: #FCF6ED;
+  border: 1px solid #F4DCC4;
+}
+.featured-badge {
+  background: #F4DCC4;
+  color: #3B3028;
+}
+.price-pill-tag {
+  background: #F4DCC4;
+  border-color: #E3C3A3;
+  color: #3B3028;
+}
+.orders-count, .demand-count {
+  background: #F4DCC4;
+  color: #3B3028;
+}
+.demand-board, .collective-panel, .order-card-organized {
+  background: #FCF6ED;
+  border-color: #EEE7DA;
+}
+.demand-card, .cycle-op-card, .timeline-step {
+  background: #F3ECDE;
+  border-color: #E5DCCB;
+}
+.timeline-step.active {
+  background: #79543A;
+  border-color: #79543A;
+  color: #FCF6ED;
+}
+
+/* Signature "Call KishanMitra" Button — Distinctive Glowing Green */
+@keyframes callPulseGreen {
+  0%, 100% {
+    box-shadow: 0 10px 28px rgba(21, 128, 61, 0.38), 0 0 0 0 rgba(34, 197, 94, 0.42);
+  }
+  50% {
+    box-shadow: 0 14px 36px rgba(21, 128, 61, 0.54), 0 0 24px 6px rgba(74, 222, 128, 0.42);
+  }
+}
+.floating-call-btn {
+  background: linear-gradient(135deg, #166534 0%, #15803d 55%, #22a052 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(187, 247, 208, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  animation: callBreathing 3.2s ease-in-out infinite, callPulseGreen 3.2s ease-in-out infinite;
+}
+.floating-call-btn::before {
+  border-color: rgba(34, 197, 94, 0.62);
+}
+.floating-call-btn::after {
+  border-color: rgba(74, 222, 128, 0.48);
+}
+.floating-call-btn:hover {
+  background: linear-gradient(135deg, #14532d 0%, #166534 55%, #1d8f48 100%);
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 18px 42px rgba(21, 128, 61, 0.58), 0 0 28px rgba(74, 222, 128, 0.55);
+}
+
+/* Voice Call Modal — Warm Espresso & Cream Dialer */
+.call-phone-shell {
+  background: linear-gradient(175deg, #3B3028 0%, #261E18 100%);
+  color: #FCF6ED;
+  border: 1px solid rgba(244, 220, 196, 0.25);
+}
+.call-brand-dot { background: #F4DCC4; }
+.call-conn-pill.status-connected {
+  background: rgba(244, 220, 196, 0.2);
+  color: #F4DCC4;
+}
+.call-avatar-ring {
+  background: rgba(121, 84, 58, 0.45);
+  border-color: #F4DCC4;
+}
+.call-phase-label { color: #F4DCC4; }
+.call-waveform span { background: #F4DCC4; }
+.call-bubble.ai {
+  background: rgba(121, 84, 58, 0.48);
+  border-color: rgba(244, 220, 196, 0.28);
+}
+
+/* Voice Assistant Dedicated Page */
+.voice-assistant.is-standalone {
+  background: #FCF6ED;
+  border: 1px solid #EEE7DA;
+}
+.voice-mic-btn {
+  border-color: #79543A;
+  background: #F4DCC4;
+  color: #3B3028;
+}
+.voice-bubble.is-user {
+  background: #F4DCC4;
+  border-color: #E2C3A3;
+}
+.voice-bubble.is-ai {
+  background: #FCF6ED;
+  border-color: #EEE7DA;
+}
+
+/* ===== Bespoke Agricultural Storytelling & Editorial Artwork ===== */
+.agro-card-relative {
+  position: relative;
+  overflow: hidden;
+}
+.agro-card-relative > *:not(.studio-terrace-bg) {
+  position: relative;
+  z-index: 1;
+}
+.studio-terrace-bg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 85%);
+  height: auto;
+  pointer-events: none;
+  opacity: 0.75;
+  z-index: 0;
+}
+.agro-hero-strip {
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.25rem;
+  border-left: 4px solid #79543A;
+}
+
+.agro-wheat-svg {
+  width: 28px;
+  height: 28px;
+  color: #79543A;
+}
+.landing-kicker-wheat {
+  width: 18px;
+  height: 18px;
+  color: #F4DCC4;
+}
+
+.crop-svg-icon {
+  width: 34px;
+  height: 34px;
+  color: #79543A;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+.crop-choice-clean.selected .crop-svg-icon {
+  color: #FCF6ED;
+}
+
+.agro-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.75rem 1.25rem;
+  border: 1px dashed #D8C9B4;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FCF6ED 0%, #F3ECDE 100%);
+  text-align: center;
+  color: #3B3028;
+}
+.agro-empty-svg {
+  width: 96px;
+  height: 58px;
+  margin-bottom: 0.25rem;
+}

@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import LangToggle from '../components/LangToggle';
+import { WheatStalkMotif } from '../components/AgroArt';
 
 export default function Home() {
   const { t, lang } = useLanguage();
@@ -15,6 +16,7 @@ export default function Home() {
   return (
     <div className="landing-fullscreen">
       <div className="landing-overlay" aria-hidden="true" />
+      <div className="landing-ambient-glow" aria-hidden="true" />
 
       {/* Top bar: KishanMitra branding top-left, language toggle & login top-right */}
       <header className="landing-topbar">
@@ -33,24 +35,30 @@ export default function Home() {
 
       {/* Main hero content on the left */}
       <main className="landing-hero-content">
+        <span className="landing-kicker-pill">
+          <WheatStalkMotif className="landing-kicker-wheat" />
+          {ne ? 'कोशी प्रदेश · प्रत्यक्ष कृषि बजार' : 'Koshi Province · Direct Farm Marketplace'}
+        </span>
+
         <h1 className="landing-headline">
           {ne ? (
             <>
               किसानले मूल्य तोक्छ ।
               <br />
-              व्यापारीले सिधै किन्छ ।
+              <span className="landing-headline-accent">व्यापारीले सिधै किन्छ ।</span>
             </>
           ) : (
             <>
               Farmers set the price.
               <br />
-              Vendors buy directly.
+              <span className="landing-headline-accent">Vendors buy directly.</span>
             </>
           )}
         </h1>
 
         <Link to="/register" className="landing-cta-btn">
-          {ne ? 'सुरु गर्नुहोस् →' : 'Get Started →'}
+          <span>{ne ? 'सुरु गर्नुहोस्' : 'Get Started'}</span>
+          <span className="landing-cta-arrow" aria-hidden="true">→</span>
         </Link>
       </main>
 

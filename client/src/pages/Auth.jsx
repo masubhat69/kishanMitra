@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { districtLabel, localizedError } from '../lib/i18n';
+import { WheatStalkMotif } from '../components/AgroArt';
 
 const districts = [
   'Bhojpur', 'Dhankuta', 'Ilam', 'Jhapa', 'Khotang', 'Morang', 'Okhaldhunga',
@@ -75,7 +76,9 @@ export function AuthPage({ register = false }) {
             </h1>
             <p className="lead">{register ? t('auth.registerLead') : t('auth.loginLead')}</p>
           </div>
-          <div className="auth-crop-emblem" aria-hidden="true">🌾</div>
+          <div className="auth-crop-emblem" aria-hidden="true">
+            <WheatStalkMotif />
+          </div>
         </div>
 
         {successMsg && (

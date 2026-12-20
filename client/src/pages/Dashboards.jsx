@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { cropLabel, districtLabel, statusLabel, riskLabel, localizedError } from '../lib/i18n';
 import VoiceCallModal from '../components/VoiceCallModal';
+import { TerraceHillsBackdrop, WheatStalkMotif, CropSvg, AgroEmptyState } from '../components/AgroArt';
 
 const crops = ['tomato', 'potato', 'cauliflower', 'cabbage', 'onion', 'leafy greens', 'cucumber', 'carrot'];
 const districts = [
@@ -182,9 +183,9 @@ function DemandBoard({ mode, ne }) {
           </article>
         ))}
         {!list.length && (
-          <p className="empty-state">
-            {mode === 'farmer' ? t('dash.noDemandsFarmer') : t('dash.noDemandsVendor')}
-          </p>
+          <AgroEmptyState
+            title={mode === 'farmer' ? t('dash.noDemandsFarmer') : t('dash.noDemandsVendor')}
+          />
         )}
       </div>
     </section>
@@ -720,7 +721,8 @@ export function Farmer() {
 
       {tab === 'market' ? (
         <div className="farmer-wizard-wrap">
-          <div className="farmer-wizard-clean">
+          <div className="farmer-wizard-clean farmer-wizard-studio glass agro-card-relative">
+            <TerraceHillsBackdrop className="studio-terrace-bg" />
             <div className="wizard-top-clean">
               <span className="wizard-step-label">
                 {ne ? `चरण ${step + 1} / ७` : `Step ${step + 1} / 7`}
@@ -804,7 +806,8 @@ export function Farmer() {
                       onClick={() => update('crop', c)}
                       key={c}
                     >
-                      {cropLabel(c, ne)}
+                      <CropSvg crop={c} className="crop-choice-icon" />
+                      <span>{cropLabel(c, ne)}</span>
                     </button>
                   ))}
                 </div>
@@ -940,7 +943,7 @@ export function Farmer() {
               )}
               {step < 6 ? (
                 <button
-                  className="btn btn-accent wizard-next-btn"
+                  className="btn btn-confirm wizard-next-btn"
                   type="button"
                   onClick={() => {
                     setStep(step + 1);
@@ -982,7 +985,7 @@ export function Farmer() {
                 </div>
               ))
             ) : (
-              <p className="empty-state">{t('dash.noListings')}</p>
+              <AgroEmptyState title={t('dash.noListings')} />
             )}
           </div>
           <DemandBoard mode="farmer" ne={ne} />
@@ -1004,7 +1007,7 @@ export function Farmer() {
           {orders.length ? (
             orders.map((o) => <OrderCard key={o._id} o={o} ne={ne} role="farmer" />)
           ) : (
-            <p className="empty-state">{t('dash.noOrders')}</p>
+            <AgroEmptyState title={t('dash.noOrders')} />
           )}
           <CollectiveInbox ne={ne} role="farmer" />
         </div>
@@ -1097,12 +1100,14 @@ export function Vendor() {
         {isFeatured && (
           <span className="featured-badge">★ {ne ? 'विशेष बाली' : 'Featured'}</span>
         )}
-        <img
-          className="crop-image"
-          src={x.image && !String(x.image).endsWith('.svg') ? x.image : cropPhoto(x.crop)}
-          alt={cropLabel(x.crop, ne)}
-          loading="lazy"
-        />
+        <div className="crop-image-wrap">
+          <img
+            className="crop-image"
+            src={x.image && !String(x.image).endsWith('.svg') ? x.image : cropPhoto(x.crop)}
+            alt={cropLabel(x.crop, ne)}
+            loading="lazy"
+          />
+        </div>
         <p className="kicker">
           {districtLabel(x.district, ne)}
           {x.municipality ? ` · ${districtLabel(x.municipality, ne)}` : ''}
@@ -1111,7 +1116,7 @@ export function Vendor() {
         <p>
           {x.availableKg} {t('common.kg')} {t('common.available')} · {statusLabel(x.status, ne)}
         </p>
-        <h3>
+        <h3 className="price-pill-tag">
           {t('common.npr')} {x.pricePerKg}
           {t('common.perKg')}
         </h3>
@@ -1132,13 +1137,16 @@ export function Vendor() {
 
   return (
     <section className="page">
-      <div className="market-header">
-        <div>
+      <div className="market-header agro-hero-strip glass agro-card-relative">
+        <TerraceHillsBackdrop className="studio-terrace-bg" />
+        <div style={{ position: 'relative', zIndex: 1 }}>
           <p className="kicker">{t('appName')} · {ne ? 'व्यापारी बजार' : 'Vendor Marketplace'}</p>
           <h1>{ne ? 'उपलब्ध बालीहरू' : 'Available Crops'}</h1>
           <p className="lead">{t('market.lead')}</p>
         </div>
-        <span className="orders-count">{items.length} {t('market.openListings')}</span>
+        <span className="orders-count" style={{ position: 'relative', zIndex: 1 }}>
+          {items.length} {t('market.openListings')}
+        </span>
       </div>
 
       <div className="filter-row">
@@ -1183,7 +1191,7 @@ export function Vendor() {
         </div>
       </section>
 
-      {!items.length && <p className="empty-state">{t('market.noProduce')}</p>}
+      {!items.length && <AgroEmptyState title={t('market.noProduce')} />}
     </section>
   );
 }
@@ -1224,17 +1232,22 @@ export function VendorRequests() {
       <DemandBoard mode="vendor" ne={ne} />
 
       {/* Section B: Weekly Collective Cycle */}
-      <section className="glass panel weekly-cycle-panel">
+      <section className="glass panel weekly-cycle-panel agro-card-relative">
         <div className="collective-head">
-          <div>
-            <p className="kicker">{ne ? 'साप्ताहिक चक्र' : 'Weekly Collective Cycle'}</p>
-            <h2>{ne ? 'साप्ताहिक सामूहिक खरिद चक्र' : 'Weekly Collective Procurement'}</h2>
-            {cycle?.cycleEndsAt && (
-              <p className="muted small">
-                {ne ? 'अन्तिम म्याद:' : 'Cycle Deadline:'}{' '}
-                {new Date(cycle.cycleEndsAt).toLocaleDateString()}
-              </p>
-            )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div className="auth-crop-emblem" aria-hidden="true">
+              <WheatStalkMotif />
+            </div>
+            <div>
+              <p className="kicker">{ne ? 'साप्ताहिक चक्र' : 'Weekly Collective Cycle'}</p>
+              <h2>{ne ? 'साप्ताहिक सामूहिक खरिद चक्र' : 'Weekly Collective Procurement'}</h2>
+              {cycle?.cycleEndsAt && (
+                <p className="muted small">
+                  {ne ? 'अन्तिम म्याद:' : 'Cycle Deadline:'}{' '}
+                  {new Date(cycle.cycleEndsAt).toLocaleDateString()}
+                </p>
+              )}
+            </div>
           </div>
           <span className="orders-count">
             {cycle?.proposalCount ?? 0} {ne ? 'सामूहिक प्रस्ताव' : 'Proposals'}
